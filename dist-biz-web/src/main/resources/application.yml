@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: dist-biz-web
+
+server:
+  port: 8080
