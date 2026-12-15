@@ -24,5 +24,5 @@ public interface UserRegistrationService {
     ApiResponse<Boolean> registerUser(@RequestBody @Valid ApiRequest<User> user);   // @Valid 级联验证，接口声明后，实现类不需再声明
 
     @PostMapping("/register/v2")
-    ApiResponse<Boolean> registerUser(@RequestBody @Valid User user);
+    Boolean registerUser(@RequestBody @Valid User user);
 }

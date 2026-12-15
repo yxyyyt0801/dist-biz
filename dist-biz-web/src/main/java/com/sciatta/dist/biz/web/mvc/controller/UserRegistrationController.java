@@ -20,7 +20,7 @@ public class UserRegistrationController implements UserRegistrationService {
     }
 
     @Override
-    public ApiResponse<Boolean> registerUser(User user) {
-        return ApiResponse.success(true);
+    public Boolean registerUser(User user) {
+        return true;
     }
 }
