@@ -1,6 +1,8 @@
 package com.sciatta.dist.biz.web.mvc.exception;
 
 import com.sciatta.dist.biz.api.ApiResponse;
+import com.sciatta.dist.biz.api.enums.StatusCode;
+import com.sciatta.dist.biz.web.client.rest.ClientConstraintViolationException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
@@ -25,6 +27,8 @@ public class GlobalExceptionHandler {
     private static final String VALIDATION_FAILED = "参数校验失败";
     private static final String MESSAGE_NOT_READABLE = "请求体格式错误";
 
+    // server
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ApiResponse<Map<String, String>> handleMethodArgumentNotValid(MethodArgumentNotValidException exception) {
         return fail(exception);
@@ -40,7 +44,7 @@ public class GlobalExceptionHandler {
         Map<String, String> errors = new LinkedHashMap<>();
         exception.getConstraintViolations().forEach(violation ->
                 errors.putIfAbsent(violation.getPropertyPath().toString(), violation.getMessage()));
-        return ApiResponse.fail(errors, VALIDATION_FAILED);
+        return ApiResponse.fail(errors, StatusCode.SERVER_VIOLATION_EXCEPTION, VALIDATION_FAILED);
     }
 
     @ExceptionHandler(HandlerMethodValidationException.class)
@@ -54,14 +58,22 @@ public class GlobalExceptionHandler {
         });
         exception.getCrossParameterValidationResults().forEach(error ->
                 errors.putIfAbsent("parameter", error.getDefaultMessage()));
-        return ApiResponse.fail(errors, VALIDATION_FAILED);
+        return ApiResponse.fail(errors, StatusCode.SERVER_VIOLATION_EXCEPTION, VALIDATION_FAILED);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ApiResponse<Map<String, String>> handleHttpMessageNotReadable(HttpMessageNotReadableException exception) {
         Map<String, String> errors = new LinkedHashMap<>();
         errors.put("body", "请求体无法解析，请检查 JSON 格式及字段类型");
-        return ApiResponse.fail(errors, MESSAGE_NOT_READABLE);
+        return ApiResponse.fail(errors, StatusCode.SERVER_VIOLATION_EXCEPTION, MESSAGE_NOT_READABLE);
+    }
+
+    // client
+
+    @ExceptionHandler(ClientConstraintViolationException.class)
+    public ApiResponse<String> handleClientConstraintViolation(
+            ClientConstraintViolationException exception) {
+        return ApiResponse.fail(exception.getMessage(), StatusCode.CLIENT_VIOLATION_EXCEPTION, VALIDATION_FAILED);
     }
 
     // private
@@ -73,6 +85,6 @@ public class GlobalExceptionHandler {
                         FieldError::getDefaultMessage,
                         (existing, replacement) -> existing,
                         LinkedHashMap::new));
-        return ApiResponse.fail(errors, VALIDATION_FAILED);
+        return ApiResponse.fail(errors, StatusCode.SERVER_VIOLATION_EXCEPTION, VALIDATION_FAILED);
     }
 }

@@ -31,6 +31,12 @@ public class ApiResponse<T> extends ApiBase<T> {
         return apiResponse;
     }
 
+    public static <T> ApiResponse<T> fail(T body, StatusCode statusCode, String errorMessage) {
+        ApiResponse<T> apiResponse = of(body, statusCode);
+        apiResponse.setMessage(errorMessage);
+        return apiResponse;
+    }
+
     public static <T> ApiResponse<T> of(T body, StatusCode statusCode) {
         ApiResponse<T> apiResponse = new ApiResponse<>();
         apiResponse.setCode(statusCode.getCode());

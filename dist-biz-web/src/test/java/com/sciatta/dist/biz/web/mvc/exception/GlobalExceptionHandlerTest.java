@@ -1,7 +1,9 @@
 package com.sciatta.dist.biz.web.mvc.exception;
 
 import com.sciatta.dist.biz.api.ApiResponse;
+import com.sciatta.dist.biz.api.enums.StatusCode;
 import com.sciatta.dist.biz.api.model.User;
+import com.sciatta.dist.biz.web.client.rest.ClientConstraintViolationException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validation;
@@ -34,7 +36,7 @@ class GlobalExceptionHandlerTest {
         ApiResponse<Map<String, String>> response = handler.handleMethodArgumentNotValid(
                 new MethodArgumentNotValidException(parameter, bindingResult));
 
-        assertThat(response.getCode()).isEqualTo(-1);
+        assertThat(response.getCode()).isEqualTo(StatusCode.SERVER_VIOLATION_EXCEPTION.getCode());
         assertThat(response.getMessage()).isEqualTo("参数校验失败");
         assertThat(response.getBody()).containsEntry("name", "name 不能为空");
     }
@@ -51,9 +53,21 @@ class GlobalExceptionHandlerTest {
             ApiResponse<Map<String, String>> response =
                     handler.handleConstraintViolation(new ConstraintViolationException(violations));
 
-            assertThat(response.getCode()).isEqualTo(-1);
+            assertThat(response.getCode()).isEqualTo(StatusCode.SERVER_VIOLATION_EXCEPTION.getCode());
             assertThat(response.getBody()).containsKey("name");
         }
+    }
+
+    @Test
+    void shouldHandleClientConstraintViolation() {
+        ClientConstraintViolationException exception =
+                new ClientConstraintViolationException("name: 不能为空");
+
+        ApiResponse<String> response = handler.handleClientConstraintViolation(exception);
+
+        assertThat(response.getCode()).isEqualTo(StatusCode.CLIENT_VIOLATION_EXCEPTION.getCode());
+        assertThat(response.getMessage()).isEqualTo("参数校验失败");
+        assertThat(response.getBody()).isEqualTo("name: 不能为空");
     }
 
     @Test
@@ -63,7 +77,7 @@ class GlobalExceptionHandlerTest {
 
         ApiResponse<Map<String, String>> response = handler.handleHttpMessageNotReadable(exception);
 
-        assertThat(response.getCode()).isEqualTo(-1);
+        assertThat(response.getCode()).isEqualTo(StatusCode.SERVER_VIOLATION_EXCEPTION.getCode());
         assertThat(response.getMessage()).isEqualTo("请求体格式错误");
         assertThat(response.getBody()).containsEntry("body", "请求体无法解析，请检查 JSON 格式及字段类型");
     }

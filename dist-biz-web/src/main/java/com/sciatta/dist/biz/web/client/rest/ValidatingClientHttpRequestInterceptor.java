@@ -44,7 +44,7 @@ public class ValidatingClientHttpRequestInterceptor implements ClientHttpRequest
         try {
             target = objectMapper.readValue(body, targetType);
         } catch (Exception e) {
-            throw new IllegalArgumentException("请求体解析失败: " + e.getMessage(), e);
+            throw new ClientConstraintViolationException("请求体解析失败: " + e.getMessage(), e);
         }
 
         // 2. Bean Validation 校验
@@ -53,7 +53,7 @@ public class ValidatingClientHttpRequestInterceptor implements ClientHttpRequest
             String msg = violations.stream()
                     .map(v -> v.getPropertyPath() + ": " + v.getMessage())
                     .collect(Collectors.joining("; "));
-            throw new ConstraintViolationException(msg);   // 自定义异常
+            throw new ClientConstraintViolationException(msg);   // 自定义异常
         }
 
         // 3. 校验通过继续
